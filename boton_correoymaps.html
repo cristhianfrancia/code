@@ -2,12 +2,12 @@
 <html lang="es">
 <head>
   <script src="vigencia.js"></script>
+  <script src="botones.js"></script>
   <meta charset="UTF-8">
   <title>Tipificación</title>
   <style>
     :root {
       --bitel-teal: #01768b;
-      --bitel-blue: #0c477e;
       --bitel-yellow: #fbf32f;
       --text-main: #434343;
     }
@@ -35,8 +35,8 @@
 
     .abrir-btn {
       background: transparent;
-      color: var(--bitel-blue);
-      border: 2px solid var(--bitel-blue);
+      color: var(--boton-color);
+      border: 2px solid var(--boton-color);
       padding: 10px 20px;
       border-radius: 999px;
       font-size: 12px;
@@ -54,15 +54,15 @@
     }
 
     .abrir-btn:hover {
-      background: var(--bitel-blue);
-      color: #ffffff;
+      background: var(--boton-color);
+      color: var(--boton-texto);
       transform: translateY(-2px);
-      box-shadow: 0 8px 18px rgba(12,71,126,0.35);
+      box-shadow: 0 8px 18px rgba(var(--boton-rgb),0.35);
     }
 
     .abrir-btn:active {
       transform: translateY(0);
-      box-shadow: 0 3px 10px rgba(12,71,126,0.2);
+      box-shadow: 0 3px 10px rgba(var(--boton-rgb),0.2);
     }
   </style>
 </head>

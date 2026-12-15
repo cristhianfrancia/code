@@ -1,7 +1,6 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <script src="vigencia.js"></script>
 <meta charset="UTF-8">
 <title>Botón</title>
 <style>
@@ -100,15 +99,9 @@
   <div class="btn-container">
 
 
-<button class="btn" onclick="abrirPopup('https://bitel.com.pe/cobertura', 1400, 800, 0.9)">
-📶 Cobertura 3G y 4G
+<button class="btn" onclick="abrirPopup('https://bitel.com.pe/es/cobertura', 1400, 800, 0.9)">
+📶 Ver Cobertura
 </button>
-
-
-<button class="btn" onclick="abrirPopup('https://earth.google.com/earth/d/10kkrwD_yP33XziQU4h-K9lMHyrdHNo1M?usp=sharing', 1400, 800, 0.9)">
-📡 Cobertura 5G
-</button>
-
 
   </div>
 
@@ -145,15 +138,5 @@
     }
   </script>
 
-<script>
-// Vigencia: la decide vigencia.js (fecha, bloqueos y pantalla de mantenimiento de todas las páginas).
-window.addEventListener("load", function () {
-    if (!window.CP_VIGENCIA) {   // vigencia.js no cargó (por ejemplo, la página se copió a otro sitio)
-        document.body.innerHTML = "<p style='font:16px system-ui,sans-serif;text-align:center;margin-top:20vh;color:#334155'>Esta herramienta no está disponible en este momento.</p>";
-        return;
-    }
-    if (!window.CP_VIGENCIA.ok) return;   // vigencia.js ya muestra la pantalla de mantenimiento
-});
-</script>
 </body>
 </html>

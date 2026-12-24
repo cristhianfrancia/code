@@ -9,6 +9,10 @@
     //   Navidad:         "#c30f16"
     //   Azul de siempre: "#0c477e"
     color: "#c30f16",
+    // Cambio programado: desde esa fecha y hora los botones pasan solos a este color.
+    // Hora de Lima (-05:00). Pasada la fecha manda este color y ya no el de arriba.
+    // Para no programar nada (y usar siempre el de arriba), deja desde: "".
+    cambio: { desde: "2026-12-26T00:00:01-05:00", color: "#0c477e" },
     // Color del texto. Si eliges un color claro (por ejemplo amarillo), usa "#1d1d1f".
     texto: "#ffffff",
     // Color propio por página, por nombre de archivo. Ejemplo:
@@ -17,20 +21,25 @@
   };
 
   var pagina = decodeURIComponent((location.pathname.split("/").pop() || "").trim());
-  var color = CONFIG.paginas[pagina] || CONFIG.color;
-  if (!/^#[0-9a-f]{6}$/i.test(color)) {
-    console.warn("botones.js: el color \"" + color + "\" no es válido (formato: #c30f16). Se usa el azul de siempre.");
-    color = "#0c477e";
-  }
+  var desde = CONFIG.cambio.desde ? new Date(CONFIG.cambio.desde).getTime() : NaN;
 
-  var rgb = [1, 3, 5].map(function (i) { return parseInt(color.substr(i, 2), 16); });
-  function tono(f) { return "rgb(" + rgb.map(function (c) { return Math.max(0, Math.min(255, Math.round(f(c)))); }).join(",") + ")"; }
-  var oscuro = tono(function (c) { return c * 0.82; });
-  var claro = tono(function (c) { return c + 26; });
-  var sombra = rgb.map(function (c) { return Math.round(c * 0.38); }).join(",");
+  // Devuelve las variables de color que tocan en este momento.
+  function variables() {
+    var color = CONFIG.paginas[pagina] || (Date.now() >= desde ? CONFIG.cambio.color : CONFIG.color);
+    if (!/^#[0-9a-f]{6}$/i.test(color)) {
+      console.warn("botones.js: el color \"" + color + "\" no es válido (formato: #c30f16). Se usa el azul de siempre.");
+      color = "#0c477e";
+    }
 
-  var estilo = document.createElement("style");
-  estilo.textContent = `
+    var rgb = [1, 3, 5].map(function (i) { return parseInt(color.substr(i, 2), 16); });
+    function tono(f) { return "rgb(" + rgb.map(function (c) { return Math.max(0, Math.min(255, Math.round(f(c)))); }).join(",") + ")"; }
+    var oscuro = tono(function (c) { return c * 0.82; });
+    var claro = tono(function (c) { return c + 26; });
+    var sombra = rgb.map(function (c) { return Math.round(c * 0.38); }).join(",");
+    // El azul de siempre usa sus tonos originales exactos.
+    if (color.toLowerCase() === "#0c477e") { oscuro = "#093a68"; claro = "#1a5ea3"; sombra = "9,34,58"; }
+
+    return `
   :root {
     --boton-color: ${color};
     --boton-rgb: ${rgb.join(",")};
@@ -38,8 +47,23 @@
     --boton-claro: ${claro};
     --boton-sombra: ${sombra};
     --boton-texto: ${CONFIG.texto};
+  }`;
   }
 
+  var tonos = document.createElement("style");
+  tonos.textContent = variables();
+  document.head.appendChild(tonos);
+  // Si la página ya estaba abierta cuando llega la hora, cambia sin recargar.
+  if (Date.now() < desde) {
+    var reloj = setInterval(function () {
+      if (Date.now() < desde) return;
+      clearInterval(reloj);
+      tonos.textContent = variables();
+    }, 1000);
+  }
+
+  var estilo = document.createElement("style");
+  estilo.textContent = `
   * { box-sizing: border-box; }
 
   body {

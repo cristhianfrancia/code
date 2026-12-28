@@ -6,15 +6,16 @@
 (function () {
   var CONFIG = {
     // Color de los botones. El degradado, el hover y las sombras se calculan solos.
+    //   Año nuevo:       "#c7a339"
     //   Navidad:         "#c30f16"
     //   Azul de siempre: "#0c477e"
-    color: "#c30f16",
+    color: "#c7a339",
     // Cambio programado: desde esa fecha y hora los botones pasan solos a este color.
     // Hora de Lima (-05:00). Pasada la fecha manda este color y ya no el de arriba.
     // Para no programar nada (y usar siempre el de arriba), deja desde: "".
-    cambio: { desde: "2026-12-26T00:00:01-05:00", color: "#0c477e" },
-    // Color del texto. Si eliges un color claro (por ejemplo amarillo), usa "#1d1d1f".
-    texto: "#ffffff",
+    cambio: { desde: "2027-01-02T00:00:01-05:00", color: "#0c477e" },
+    // Color del texto. Vacío = se elige solo, blanco u oscuro, el que mejor se lea.
+    texto: "",
     // Color propio por página, por nombre de archivo. Ejemplo:
     //   "boton_cobertura.html": "#01768b"
     paginas: {}
@@ -22,6 +23,12 @@
 
   var pagina = decodeURIComponent((location.pathname.split("/").pop() || "").trim());
   var desde = CONFIG.cambio.desde ? new Date(CONFIG.cambio.desde).getTime() : NaN;
+
+  // Contraste con el blanco (1 a 21): mientras más alto, mejor se lee.
+  function contrasteConBlanco(rgb) {
+    var l = rgb.map(function (c) { c /= 255; return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); });
+    return 1.05 / (0.2126 * l[0] + 0.7152 * l[1] + 0.0722 * l[2] + 0.05);
+  }
 
   // Devuelve las variables de color que tocan en este momento.
   function variables() {
@@ -38,6 +45,11 @@
     var sombra = rgb.map(function (c) { return Math.round(c * 0.38); }).join(",");
     // El azul de siempre usa sus tonos originales exactos.
     if (color.toLowerCase() === "#0c477e") { oscuro = "#093a68"; claro = "#1a5ea3"; sombra = "9,34,58"; }
+    var texto = CONFIG.texto || (contrasteConBlanco(rgb) >= 4 ? "#ffffff" : "#1d1d1f");
+    // Para botones transparentes (letra de color sobre fondo claro): si el color
+    // es muy claro, la letra usa el mismo tono pero más oscuro.
+    var letra = rgb;
+    while (contrasteConBlanco(letra) < 4.5) letra = letra.map(function (c) { return Math.floor(c * 0.95); });
 
     return `
   :root {
@@ -46,7 +58,8 @@
     --boton-oscuro: ${oscuro};
     --boton-claro: ${claro};
     --boton-sombra: ${sombra};
-    --boton-texto: ${CONFIG.texto};
+    --boton-texto: ${texto};
+    --boton-letra: rgb(${letra.join(",")});
   }`;
   }
 
